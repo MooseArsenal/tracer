@@ -14,7 +14,7 @@ keywords = ["detection-engineering", "sigma", "mitre-attack", "atomic-red-team",
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.29",
-    "pyyaml>=6.0.2",
+    "pyyaml>=6.0.5",
     # The Sigma engine. Pinned to a commit so a rule scores the same everywhere.
     "firewatch @ git+https://github.com/MooseArsenal/firewatch.git@f8d0d562abd2e71621f7ac18bdf390e1bd9a272e",
 ]
