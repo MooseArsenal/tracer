@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None, *, ledger: Ledger | None = None, out=sys
                 out.write(f"{test.technique:<11} skipped   {reason}\n")
                 continue
             try:
-                result = ledger.run(test.guid, trigger="scheduled")
+                result = ledger.run(test.guid, trigger="command line")
             except (RunRefused, LedgerError, CollectError, OSError) as exc:
                 out.write(f"{test.technique:<11} error     {exc}\n")
                 continue

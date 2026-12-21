@@ -1,0 +1,22 @@
+title: Run Key Written From PowerShell
+id: 0f6d6c1e-6f0a-4a3b-9a55-7c1b0e5d1a0d
+status: experimental
+description: A Windows PowerShell session was started to write a value under a Run key, which makes a program start at logon.
+author: Tracer starter rules
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  product: windows
+  category: ps_classic_start
+detection:
+  selection_key:
+    HostApplication|contains: 'CurrentVersion\Run'
+  selection_write:
+    HostApplication|contains:
+      - 'New-ItemProperty'
+      - 'Set-ItemProperty'
+  condition: selection_key and selection_write
+falsepositives:
+  - Software installers
+level: medium

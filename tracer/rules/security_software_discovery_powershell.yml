@@ -1,0 +1,20 @@
+title: Antivirus Products Queried From PowerShell
+id: 0f6d6c1e-6f0a-4a3b-9a55-7c1b0e5d1a0b
+status: experimental
+description: A Windows PowerShell session asked Security Center which antivirus products are registered.
+author: Tracer starter rules
+tags:
+  - attack.discovery
+  - attack.t1518.001
+logsource:
+  product: windows
+  category: ps_classic_start
+detection:
+  selection:
+    HostApplication|contains:
+      - 'AntiVirusProduct'
+      - 'SecurityCenter2'
+  condition: selection
+falsepositives:
+  - Inventory and compliance tools
+level: medium

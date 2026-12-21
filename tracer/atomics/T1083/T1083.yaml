@@ -1,0 +1,14 @@
+attack_technique: T1083
+display_name: 'File and Directory Discovery'
+atomic_tests:
+- name: List a system folder
+  auto_generated_guid: 5d0f6a4e-8c1b-4a55-9d2e-0b7f3c1a9e0f
+  description: |
+    Lists the Windows hosts-file folder. It deliberately avoids personal
+    folders, because the output is stored with the run. Reads only.
+  supported_platforms: [windows]
+  executor:
+    name: command_prompt
+    elevation_required: false
+    command: |
+      dir %WINDIR%\System32\drivers\etc
