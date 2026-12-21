@@ -1,0 +1,21 @@
+attack_technique: T1547.001
+display_name: 'Boot or Logon Autostart Execution: Registry Run Keys'
+atomic_tests:
+- name: Add a Run key for the current user, then remove it
+  auto_generated_guid: 5d0f6a4e-8c1b-4a55-9d2e-0b7f3c1a9e06
+  description: |
+    Writes one value under the current user's Run key that would only echo a
+    word at logon, then removes it in cleanup.
+  supported_platforms: [windows]
+  input_arguments:
+    value_name:
+      description: Name of the Run value to create
+      type: string
+      default: TracerTestRun
+  executor:
+    name: powershell
+    elevation_required: false
+    command: |
+      New-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name '#{value_name}' -Value 'cmd.exe /c echo tracer' -PropertyType String -Force
+    cleanup_command: |
+      Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name '#{value_name}' -ErrorAction SilentlyContinue

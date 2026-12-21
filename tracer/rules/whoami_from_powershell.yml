@@ -1,0 +1,18 @@
+title: Whoami Run From PowerShell
+id: 0f6d6c1e-6f0a-4a3b-9a55-7c1b0e5d1a01
+status: experimental
+description: A Windows PowerShell session was started to run whoami, a common first step after gaining access.
+author: Tracer starter rules
+tags:
+  - attack.discovery
+  - attack.t1033
+logsource:
+  product: windows
+  category: ps_classic_start
+detection:
+  selection:
+    Data|contains: 'whoami'
+  condition: selection
+falsepositives:
+  - Administrators and login scripts checking the current account
+level: low

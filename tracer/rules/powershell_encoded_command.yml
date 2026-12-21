@@ -1,0 +1,21 @@
+title: PowerShell Started With An Encoded Command
+id: 0f6d6c1e-6f0a-4a3b-9a55-7c1b0e5d1a03
+status: experimental
+description: Windows PowerShell was started with a Base64-encoded command, which hides what it runs from a casual reader.
+author: Tracer starter rules
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: ps_classic_start
+detection:
+  selection:
+    HostApplication|contains:
+      - ' -EncodedCommand '
+      - ' -enc '
+      - ' -ec '
+  condition: selection
+falsepositives:
+  - Management tools that wrap their scripts this way
+level: medium

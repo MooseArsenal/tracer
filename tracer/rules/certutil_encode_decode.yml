@@ -1,0 +1,24 @@
+title: Certutil Used To Encode Or Decode A File
+id: 0f6d6c1e-6f0a-4a3b-9a55-7c1b0e5d1a05
+status: experimental
+description: certutil.exe was asked to Base64-encode or decode a file, a common way to smuggle a payload past content filters.
+author: Tracer starter rules
+tags:
+  - attack.defense-evasion
+  - attack.t1140
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_image:
+    Image|endswith: '\certutil.exe'
+  selection_action:
+    CommandLine|contains:
+      - '-encode'
+      - '-decode'
+      - '/encode'
+      - '/decode'
+  condition: all of selection_*
+falsepositives:
+  - Certificate administration
+level: medium

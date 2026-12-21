@@ -1,0 +1,14 @@
+attack_technique: T1033
+display_name: System Owner/User Discovery
+atomic_tests:
+- name: Ask who the current user is
+  auto_generated_guid: 5d0f6a4e-8c1b-4a55-9d2e-0b7f3c1a9e01
+  description: |
+    Runs whoami from PowerShell, the first thing most intruders type. Reads
+    account information and changes nothing.
+  supported_platforms: [windows]
+  executor:
+    name: powershell
+    elevation_required: false
+    command: |
+      whoami

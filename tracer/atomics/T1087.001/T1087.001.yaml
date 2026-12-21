@@ -1,0 +1,13 @@
+attack_technique: T1087.001
+display_name: 'Account Discovery: Local Account'
+atomic_tests:
+- name: List local accounts
+  auto_generated_guid: 5d0f6a4e-8c1b-4a55-9d2e-0b7f3c1a9e03
+  description: |
+    Lists the local user accounts with net.exe. Reads only.
+  supported_platforms: [windows]
+  executor:
+    name: powershell
+    elevation_required: false
+    command: |
+      net.exe user

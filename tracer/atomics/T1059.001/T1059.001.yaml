@@ -1,0 +1,20 @@
+attack_technique: T1059.001
+display_name: 'Command and Scripting Interpreter: PowerShell'
+atomic_tests:
+- name: Run an encoded PowerShell command
+  auto_generated_guid: 5d0f6a4e-8c1b-4a55-9d2e-0b7f3c1a9e04
+  description: |
+    Starts a second PowerShell with a Base64-encoded command, the way a
+    dropper hides what it runs. The hidden command only prints the word
+    "tracer".
+  supported_platforms: [windows]
+  input_arguments:
+    encoded:
+      description: Base64 (UTF-16LE) of the command to run
+      type: string
+      default: VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAHQAcgBhAGMAZQByACcA
+  executor:
+    name: powershell
+    elevation_required: false
+    command: |
+      powershell.exe -NoProfile -EncodedCommand #{encoded}

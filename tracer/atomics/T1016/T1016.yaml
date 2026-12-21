@@ -1,0 +1,14 @@
+attack_technique: T1016
+display_name: System Network Configuration Discovery
+atomic_tests:
+- name: List network settings
+  auto_generated_guid: 5d0f6a4e-8c1b-4a55-9d2e-0b7f3c1a9e02
+  description: |
+    Runs ipconfig from the command prompt. Reads network settings and changes
+    nothing.
+  supported_platforms: [windows]
+  executor:
+    name: command_prompt
+    elevation_required: false
+    command: |
+      ipconfig /all
