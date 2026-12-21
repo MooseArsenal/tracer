@@ -1,0 +1,13 @@
+attack_technique: T1007
+display_name: 'System Service Discovery'
+atomic_tests:
+- name: List running services
+  auto_generated_guid: 5d0f6a4e-8c1b-4a55-9d2e-0b7f3c1a9e0e
+  description: |
+    Lists running services with sc.exe. Reads only.
+  supported_platforms: [windows]
+  executor:
+    name: command_prompt
+    elevation_required: false
+    command: |
+      sc query

@@ -14,8 +14,8 @@ def write(root, technique, body):
 def test_every_shipped_test_is_a_runnable_windows_test_with_a_unique_guid():
     tests, problems = content.load_root(content.BUILTIN_ROOT, builtin=True)
     assert problems == []
-    assert len(tests) == 7
-    assert len({t.guid for t in tests}) == 7
+    assert len(tests) == 18
+    assert len({t.guid for t in tests}) == 18
     for test in tests:
         assert test.runnable and test.builtin and not test.elevation_required
         assert test.executor in ("powershell", "command_prompt")
@@ -26,8 +26,8 @@ def test_every_shipped_test_is_a_runnable_windows_test_with_a_unique_guid():
 def test_shipped_tests_that_change_something_all_clean_up_after_themselves():
     tests, _ = content.load_root(content.BUILTIN_ROOT, builtin=True)
     changing = [t for t in tests if any(word in t.command.lower()
-                for word in ("/create", "new-itemproperty", "certutil"))]
-    assert len(changing) == 3
+                for word in ("/create", "new-itemproperty", "certutil", "attrib +h", "set-content"))]
+    assert len(changing) == 5
     assert all(t.cleanup for t in changing)
 
 

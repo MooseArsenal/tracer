@@ -1,0 +1,20 @@
+title: Local Group Membership Listed From PowerShell
+id: 0f6d6c1e-6f0a-4a3b-9a55-7c1b0e5d1a0a
+status: experimental
+description: A Windows PowerShell session was started to list a local group with net.exe.
+author: Tracer starter rules
+tags:
+  - attack.discovery
+  - attack.t1069.001
+logsource:
+  product: windows
+  category: ps_classic_start
+detection:
+  selection:
+    HostApplication|contains|all:
+      - 'net'
+      - 'localgroup'
+  condition: selection
+falsepositives:
+  - Administrators and inventory scripts
+level: low

@@ -1,0 +1,18 @@
+attack_technique: T1070.004
+display_name: 'Indicator Removal: File Deletion'
+atomic_tests:
+- name: Create a temp file, then delete it
+  auto_generated_guid: 5d0f6a4e-8c1b-4a55-9d2e-0b7f3c1a9e12
+  description: |
+    Writes one small file in the temp folder and deletes it straight away,
+    the way tools are removed after use. Cleanup deletes it again in case
+    the test stopped halfway.
+  supported_platforms: [windows]
+  executor:
+    name: powershell
+    elevation_required: false
+    command: |
+      Set-Content -Path "$env:TEMP\tracer-delete-me.txt" -Value 'tracer'
+      Remove-Item -Path "$env:TEMP\tracer-delete-me.txt" -Force
+    cleanup_command: |
+      Remove-Item -Path "$env:TEMP\tracer-delete-me.txt" -Force -ErrorAction SilentlyContinue

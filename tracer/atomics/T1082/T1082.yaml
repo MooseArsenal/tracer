@@ -1,0 +1,14 @@
+attack_technique: T1082
+display_name: 'System Information Discovery'
+atomic_tests:
+- name: Print system information
+  auto_generated_guid: 5d0f6a4e-8c1b-4a55-9d2e-0b7f3c1a9e08
+  description: |
+    Runs systeminfo, which prints the Windows version, hardware and patch
+    list. Reads only.
+  supported_platforms: [windows]
+  executor:
+    name: command_prompt
+    elevation_required: false
+    command: |
+      systeminfo

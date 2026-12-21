@@ -35,7 +35,7 @@ def proc(image, line):
 
 def test_the_shipped_rules_all_load_and_each_names_a_technique():
     rules, problems = score.load_rules((score.BUILTIN_RULES, "starter"))
-    assert problems == [] and len(rules) == 5
+    assert problems == [] and len(rules) == 15
     assert all(r.rule.techniques and score.sources_for(r.rule) for r in rules)
 
 
@@ -106,6 +106,6 @@ def test_your_rule_wins_over_a_starter_rule_with_the_same_id(tmp_path):
     (tmp_path / "mine.yml").write_text(starter.replace("Whoami Run From PowerShell", "Mine"), encoding="utf-8")
     (tmp_path / "broken.yml").write_text("title: x\ndetection: 5\n", encoding="utf-8")
     rules, problems = score.load_rules((tmp_path, "yours"), (score.BUILTIN_RULES, "starter"))
-    assert len(rules) == 5 and len(problems) == 1 and "broken.yml" in problems[0]
+    assert len(rules) == 15 and len(problems) == 1 and "broken.yml" in problems[0]
     assert [r.origin for r in rules if r.rule.title == "Mine"] == ["yours"]
     assert not any(r.rule.title == "Whoami Run From PowerShell" for r in rules)

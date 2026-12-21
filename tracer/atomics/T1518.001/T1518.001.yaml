@@ -1,0 +1,14 @@
+attack_technique: T1518.001
+display_name: 'Software Discovery: Security Software Discovery'
+atomic_tests:
+- name: Ask which antivirus is registered
+  auto_generated_guid: 5d0f6a4e-8c1b-4a55-9d2e-0b7f3c1a9e0c
+  description: |
+    Asks Windows Security Center which antivirus products are registered.
+    Reads only.
+  supported_platforms: [windows]
+  executor:
+    name: powershell
+    elevation_required: false
+    command: |
+      Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct | Select-Object displayName

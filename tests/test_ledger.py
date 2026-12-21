@@ -16,7 +16,7 @@ def row(ledger, technique):
 
 def test_a_fresh_ledger_lists_every_technique_as_not_run(ledger):
     overview = ledger.overview()
-    assert overview["counts"] == {"untested": 7} and overview["regressed"] == 0
+    assert overview["counts"] == {"untested": 18} and overview["regressed"] == 0
     assert overview["run_enabled"] and all(not r["planned"] and r["last_run"] is None for r in overview["techniques"])
 
 

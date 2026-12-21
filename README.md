@@ -16,6 +16,8 @@ reasons that happens, because they need different fixes:
 
 It runs on one machine. There is no SIEM, no cloud lab and no agent.
 
+![A test is run and missed, a rule is drafted from the recorded event, and the same capture is then detected](docs/demo.gif)
+
 ![The ledger: each technique with its chain of proof, from planned to rule fired](docs/screenshots/ledger.png)
 
 | | |
@@ -33,20 +35,33 @@ Tower and scores rules with FireWatch's Sigma engine.
 
 ## What is in it
 
-- **Seven built-in tests**, each harmless and reversible, in Atomic Red Team's
-  own file format:
+- **Eighteen built-in tests**, each harmless and reversible, in Atomic Red
+  Team's own file format:
 
   | Technique | Test | Changes anything? |
   | --- | --- | --- |
+  | T1007 | List running services | No |
+  | T1012 | Read the machine Run key with `reg` | No |
   | T1016 | List network settings with `ipconfig` | No |
   | T1033 | Ask who the current user is | No |
+  | T1049 | List network connections with `netstat` | No |
+  | T1057 | List running processes | No |
   | T1059.001 | Start PowerShell with an encoded command that prints one word | No |
+  | T1069.001 | List local administrators | No |
+  | T1082 | Print system information | No |
+  | T1083 | List a system folder | No |
   | T1087.001 | List local accounts | No |
+  | T1201 | Read the local password policy | No |
+  | T1518.001 | Ask which antivirus is registered | No |
   | T1053.005 | Create a scheduled task, then delete it | Yes, undone in cleanup |
+  | T1070.004 | Create a temp file, then delete it | Yes, undone in cleanup |
   | T1140 | Encode and decode a file with `certutil` | Yes, undone in cleanup |
   | T1547.001 | Add a Run key for the current user, then remove it | Yes, undone in cleanup |
+  | T1564.001 | Hide a temp file, then remove it | Yes, undone in cleanup |
 
-- **Five starter Sigma rules**, so a first run shows all three outcomes.
+- **Fifteen starter Sigma rules.** They deliberately do not cover every test:
+  a few techniques are left without a rule, so a first run shows all three
+  outcomes and gives you a gap to close.
 - **Seven log sources**, each reporting whether it is readable, missing or
   denied before any rule is scored: PowerShell engine start (400), PowerShell
   script blocks (4104), Security process creation (4688) and scheduled task
@@ -155,6 +170,24 @@ because they are commands Tracer did not write. Read a test before you run it.
 *Load a plan* takes an ATT&CK Navigator layer, such as the one Siege Tower
 exports, and marks its techniques as planned. Planned techniques with no test
 still appear in the ledger, so a plan's untested techniques are visible.
+
+## What has been verified
+
+Tracer's own claims deserve the same treatment as a detection, so here is what
+has been proven on a real machine and what has only been tested against
+recorded fakes.
+
+| Part | State |
+| --- | --- |
+| Running tests and cleaning up afterwards | Verified live for 16 of the 18 built-in tests, on Windows 11 as an ordinary user. The two temp-file tests (T1070.004, T1564.001) have not been run live yet |
+| PowerShell engine start (400) and script block (4104) logs | Verified live |
+| Scoring, drafting a rule and saving it | Verified live |
+| Security log (4688, 4698) | Unit tests only: needs an administrator session |
+| Sysmon (1, 11, 13) | Unit tests only: needs Sysmon installed |
+| Importing Atomic Red Team tests | Unit tests only, against small sample files |
+
+If you run Tracer elevated or with Sysmon and something is off, please open an
+issue.
 
 ## Limits
 
