@@ -16,6 +16,18 @@ reasons that happens, because they need different fixes:
 
 It runs on one machine. There is no SIEM, no cloud lab and no agent.
 
+![The ledger: each technique with its chain of proof, from planned to rule fired](docs/screenshots/ledger.png)
+
+| | |
+|---|---|
+| ![A missed run with a drafted Sigma rule that fires on the capture](docs/screenshots/run-missed-draft.png) | ![A run where no log recorded the test, with what to turn on for each log](docs/screenshots/run-no-logs.png) |
+| **Missed**: draft a rule from the recorded event and score it at once | **No logs**: each log says whether it is readable, missing or denied |
+| ![A detected run, showing which log recorded the test](docs/screenshots/run-detected.png) | ![The ledger in dark mode](docs/screenshots/ledger-dark.png) |
+| **Detected**: a rule for the technique fired on what the test did | Light by default, with a dark mode |
+
+The screenshots show real results from the four read-only built-in tests on an
+ordinary Windows session with no Sysmon and no administrator rights.
+
 Tracer is part of the MooseArsenal suite: it reads plans exported by Siege
 Tower and scores rules with FireWatch's Sigma engine.
 
