@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from tracer import __version__
+from tracer import __version__, examples
 from tracer.collect import CollectError
 from tracer.content import TECHNIQUE_RE
 from tracer.ledger import Busy, Ledger, LedgerError, Settings
@@ -114,6 +114,12 @@ def health():
 @app.get("/api/ledger", dependencies=[Depends(guard)])
 def get_ledger():
     return ledger.overview()
+
+
+@app.get("/api/examples", dependencies=[Depends(guard)])
+def get_examples():
+    """Recorded runs for a first-time reader. Never part of the ledger."""
+    return {"runs": examples.runs()}
 
 
 @app.get("/api/techniques/{technique}/runs", dependencies=[Depends(guard)])

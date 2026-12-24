@@ -103,6 +103,12 @@ along the way, and security software may raise an alert, which is the point.
 | `TRACER_ACCESS_TOKEN` | unset | Bearer token for `/api`; required off loopback |
 | `TRACER_TLS_CERT` / `TRACER_TLS_KEY` | unset | Serve HTTPS |
 
+A new ledger has no results, so every row reads "Not run". **See an example of
+the three outcomes**, on the ledger page, shows one detected, one missed and one
+no-logs run before you run anything. Those three were written for illustration
+on a made-up machine. They are labelled as examples, are never stored, and do
+not appear in the ledger or its counts.
+
 ## How a run is judged
 
 1. Tracer starts the test and notes the process id and the exact start and end
