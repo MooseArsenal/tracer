@@ -54,6 +54,10 @@ def main(argv: list[str] | None = None, *, ledger: Ledger | None = None, out=sys
                 out.write(f"{test.technique:<11} error     {exc}\n")
                 continue
             out.write(f"{test.technique:<11} {result['verdict']:<9} {test.name}\n")
+            for step in (result.get("next_steps") or {}).get("steps", []):
+                out.write(f"{'':<11} to see it: {step['title']}\n")
+                for command in step["commands"]:
+                    out.write(f"{'':<11}   {command}\n")
         out.write("\n")
 
     overview = ledger.overview()

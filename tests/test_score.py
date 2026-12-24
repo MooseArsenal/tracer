@@ -109,3 +109,51 @@ def test_your_rule_wins_over_a_starter_rule_with_the_same_id(tmp_path):
     assert len(rules) == 15 and len(problems) == 1 and "broken.yml" in problems[0]
     assert [r.origin for r in rules if r.rule.title == "Mine"] == ["yours"]
     assert not any(r.rule.title == "Whoami Run From PowerShell" for r in rules)
+
+
+# ── what to do about a blind run ─────────────────────────────────
+def _logs(**states):
+    """Every source readable and empty, except the ones named."""
+    from tracer.collect import SOURCES
+    out = {s.id: {"status": "ok", "detail": "", "seen": 0, "events": [], "background": []} for s in SOURCES}
+    for source, status in states.items():
+        out[source]["status"] = status
+    return out
+
+
+def test_only_a_blind_run_gets_next_steps():
+    from tracer import gaps
+    assert gaps.next_steps("missed", _logs(), []) is None
+    assert gaps.next_steps("detected", _logs(), []) is None
+
+
+def test_an_ordinary_session_is_told_to_elevate_first_then_audit_then_sysmon():
+    from tracer import gaps
+    logs = _logs(security_process="denied", security_task="denied", sysmon_process="absent",
+                 sysmon_file="absent", sysmon_registry="absent")
+    out = gaps.next_steps("blind", logs, [])
+    assert [s["id"] for s in out["steps"]] == ["admin", "audit_process", "sysmon_install"]
+    assert out["steps"][0]["commands"] == [] and "administrator" in out["steps"][0]["title"]
+    assert any("auditpol" in c and "Process Creation" in c for c in out["steps"][1]["commands"])
+    assert any("ProcessCreationIncludeCmdLine_Enabled" in c for c in out["steps"][1]["commands"])
+    assert {f["source"] for f in out["findings"]} == {"security_process", "sysmon_process"}
+    assert "out of reach" in out["summary"]
+
+
+def test_a_readable_but_silent_security_log_points_at_audit_policy_only():
+    from tracer import gaps
+    out = gaps.next_steps("blind", _logs(sysmon_process="absent"), [])
+    assert [s["id"] for s in out["steps"]] == ["audit_process", "sysmon_install"]
+    assert "not switched on" in out["summary"]
+
+
+def test_the_logs_a_techniques_rules_read_are_included():
+    from tracer import gaps
+    rules = [{"sources": ["sysmon_registry"]}, {"sources": ["security_task"]}]
+    out = gaps.next_steps("blind", _logs(sysmon_process="absent", sysmon_registry="absent",
+                                         security_task="denied"), rules)
+    ids = [s["id"] for s in out["steps"]]
+    assert ids == ["admin", "audit_process", "audit_task", "sysmon_install", "sysmon_config"]
+    install = next(s for s in out["steps"] if s["id"] == "sysmon_install")
+    assert install["for"] == ["Process creation (Sysmon)", "Registry value set (Sysmon)"]
+    assert all(s["needs_admin"] for s in out["steps"] if s["commands"])

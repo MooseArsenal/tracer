@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import collect, content, draft, runner, score
+from . import collect, content, draft, gaps, runner, score
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -191,6 +191,7 @@ class Ledger:
             "verdict_at_run": row["verdict"],
             "verdict": now["verdict"], "why": now["why"], "rules": now["rules"],
             "other_fired": now["other_fired"],
+            "next_steps": gaps.next_steps(now["verdict"], collected, now["rules"]),
             "sources": [{
                 "id": source.id, "title": source.title, "log": source.log,
                 "status": collected.get(source.id, {}).get("status", "error"),

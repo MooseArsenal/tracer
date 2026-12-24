@@ -37,6 +37,13 @@ def test_a_run_with_no_telemetry_is_blind_and_cannot_be_drafted_from(ledger, win
     assert {s["id"]: s["status"] for s in run["sources"]}["security_process"] == "denied"
     with pytest.raises(LedgerError, match="Turn on a log source"):
         ledger.draft_rule(run["id"])
+    # ...and the run says what to change, starting with the cheapest thing.
+    steps = run["next_steps"]["steps"]
+    assert steps[0]["id"] == "admin" and steps[-1]["id"] == "sysmon_install"
+    out = io.StringIO()
+    cli.main(["run", "T1016"], ledger=ledger, out=out)
+    assert "to see it: Start Tracer from an administrator terminal" in out.getvalue()
+    assert "auditpol /set" in out.getvalue()
 
 
 def test_missed_then_draft_check_save_turns_the_technique_detected_without_a_rerun(ledger, windows):

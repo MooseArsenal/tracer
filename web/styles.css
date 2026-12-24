@@ -218,3 +218,10 @@ details.policy pre { margin: 0; padding: 0 12px 10px; font-family: var(--mono); 
 .btn[disabled] { opacity: .55; cursor: not-allowed; }
 .notice { margin: 10px 0; }
 #main:focus { outline: none; }   /* focused by script on navigation, for screen readers; no ring needed */
+
+/* Steps that would give a run with no logs some logs. */
+.gap-found { margin: 0; padding-left: 18px; }
+.gap-steps { margin: 0; padding-left: 22px; display: grid; gap: 14px; }
+.gap-steps li > div + div { margin-top: 4px; }
+.gap-steps .cmd { display: flex; gap: 8px; align-items: flex-start; }
+.gap-steps .cmd code { flex: 1; min-width: 0; background: var(--field); border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; white-space: pre-wrap; word-break: break-word; }
