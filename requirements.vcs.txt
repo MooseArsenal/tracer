@@ -1,0 +1,4 @@
+# The Sigma engine, pinned to a commit. Must match the firewatch line in
+# pyproject.toml (tests/test_lock.py checks). Installed after the lock file:
+#   python -m pip install --no-deps --no-build-isolation -r requirements.vcs.txt
+firewatch @ git+https://github.com/MooseArsenal/firewatch.git@f8d0d562abd2e71621f7ac18bdf390e1bd9a272e

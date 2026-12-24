@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.12"]
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,7 +27,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e ".[dev]"
+      # Every package comes from the lock file and must match its recorded hash.
+      - run: python -m pip install --require-hashes -r requirements.lock.txt
+      - run: python -m pip install --no-deps --no-build-isolation -r requirements.vcs.txt
+      - run: python -m pip install --no-deps --no-build-isolation -e .
       # Tests run against a simulated Windows: nothing is executed and no event log is read here.
       - run: python -m pytest -q
       - run: node --check web/app.js

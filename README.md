@@ -70,7 +70,7 @@ Tower and scores rules with FireWatch's Sigma engine.
 
 ## Run it
 
-Needs Python 3.10 or newer, on Windows.
+Needs Python 3.11 or newer, on Windows.
 
 ```
 python -m venv .venv
