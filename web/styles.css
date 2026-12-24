@@ -225,3 +225,8 @@ details.policy pre { margin: 0; padding: 0 12px 10px; font-family: var(--mono); 
 .gap-steps li > div + div { margin-top: 4px; }
 .gap-steps .cmd { display: flex; gap: 8px; align-items: flex-start; }
 .gap-steps .cmd code { flex: 1; min-width: 0; background: var(--field); border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; white-space: pre-wrap; word-break: break-word; }
+
+/* The example view: recorded runs kept apart from the ledger. */
+.tag.example { background: var(--wash-amber); border-color: var(--amber); color: var(--text); }
+.example-link { margin: 4px 0 12px; }
+.example-lead { margin: 22px 0 8px; font-size: 14px; }

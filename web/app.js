@@ -113,6 +113,12 @@
         stat('Not run yet', (counts.untested || 0) + (counts.no_test || 0)), stat('Stopped working', data.regressed)
       ]));
 
+      var ran = (counts.detected || 0) + (counts.missed || 0) + (counts.blind || 0);
+      main.appendChild(el('div', { class: 'row example-link' }, [
+        el('span', { class: 'muted', text: ran ? 'New to this?' : 'Nothing has been run here yet, so every row reads “Not run”.' }),
+        el('button', { class: 'btn sm' + (ran ? '' : ' primary'), type: 'button', text: 'See an example of the three outcomes', onclick: function () { location.hash = '#/example'; } })
+      ]));
+
       if (!data.run_enabled) {
         main.appendChild(notice('warn', 'Running tests is switched off, so this ledger is read-only. Start Tracer with TRACER_RUN=1 on a lab machine to run them.'));
       }
@@ -293,9 +299,10 @@
 
   function renderRun(run, target) {
     clear(target);
+    var example = !!run.example;
     var kind = run.verdict === 'detected' ? 'ok' : (run.verdict === 'missed' ? 'error' : 'warn');
     var panel = el('div', { class: 'panel stack' }, [
-      el('h2', { text: 'Last run: ' + run.test_name }),
+      el('h2', {}, example ? [el('span', { class: 'tag example', text: 'Example' }), ' ' + run.technique + ' · ' + run.test_name] : ['Last run: ' + run.test_name]),
       notice(kind, (STATUS[run.verdict] || run.verdict) + '. ' + run.why),
       el('dl', { class: 'kv' }, [
         el('dt', { text: 'Ran' }), el('dd', { text: when(run.started) }),
@@ -349,7 +356,12 @@
     });
     if (run.rules.length) panel.appendChild(list);
 
-    if (run.verdict === 'missed') panel.appendChild(draftArea(run));
+    if (run.verdict === 'missed' && !example) panel.appendChild(draftArea(run));
+    if (run.verdict === 'missed' && example) {
+      panel.appendChild(el('h3', { text: 'Close the gap' }));
+      panel.appendChild(el('p', { class: 'muted', text: 'When a log arrived and no rule fired, Tracer drafts a rule from the recorded event, with no AI involved. This is the draft for this capture. On a run of your own you can edit it, check it against the capture and save it.' }));
+      if (run.draft) panel.appendChild(el('pre', { class: 'code', text: run.draft }));
+    }
     if (run.verdict === 'blind') {
       panel.appendChild(el('h3', { text: 'Close the gap' }));
       panel.appendChild(gapSteps(run.next_steps));
@@ -398,10 +410,37 @@
     return box;
   }
 
+  // ── example ────────────────────────────────────────────────────
+  // Three recorded runs, shown apart from the ledger and labelled throughout,
+  // so a first-time reader can see the outcomes before running anything.
+  function examplePage() {
+    clear(main);
+    main.appendChild(el('p', { class: 'muted', text: 'Loading the example…' }));
+    api('GET', '/api/examples').then(function (data) {
+      clear(main);
+      main.appendChild(el('button', { class: 'btn sm back', type: 'button', text: '← Ledger', onclick: function () { location.hash = '#/'; } }));
+      main.appendChild(el('div', { class: 'page-head' }, [el('div', {}, [
+        el('h1', { text: 'The three outcomes, by example' }),
+        el('p', { text: 'Every run ends one of three ways. Each needs a different fix, which is why Tracer keeps them apart.' })
+      ])]));
+      main.appendChild(notice('warn', 'Example data. These runs were written for illustration on a made-up machine. They are not in your ledger, do not count toward it, and cannot be saved to it.'));
+      data.runs.forEach(function (run) {
+        main.appendChild(el('p', { class: 'example-lead' }, [
+          el('span', { class: 'step ' + (run.verdict === 'detected' ? 'yes' : (run.verdict === 'missed' ? 'no' : 'warn')), text: STATUS[run.verdict] || run.verdict }),
+          ' ' + run.shows
+        ]));
+        var target = el('div');
+        main.appendChild(target);
+        renderRun(run, target);
+      });
+      main.appendChild(el('p', { class: 'muted', text: 'To get results of your own, start Tracer with TRACER_RUN=1 on a lab machine, open a technique in the ledger and run its test.' }));
+    }).catch(function (error) { clear(main); main.appendChild(notice('error', error.message)); });
+  }
+
   // ── routing ────────────────────────────────────────────────────
   function route() {
     var match = /^#\/t\/(T\d{4}(?:\.\d{3})?)$/.exec(location.hash);
-    if (match) techniquePage(match[1]); else ledgerPage();
+    if (match) techniquePage(match[1]); else if (location.hash === '#/example') examplePage(); else ledgerPage();
     if (main) main.focus();
   }
 

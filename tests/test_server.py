@@ -160,3 +160,13 @@ def test_the_page_never_builds_markup_from_text():
         assert banned not in script
     page = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     assert not re.search(r"https?://", page) and "<style" not in page and "onclick=" not in page
+
+
+def test_examples_are_served_apart_from_the_ledger(client):
+    runs = client.get("/api/examples").json()["runs"]
+    assert [r["verdict"] for r in runs] == ["detected", "missed", "blind"]
+    assert all(r["example"] is True for r in runs)
+    # They are not runs: the run endpoints do not know them, and the ledger is untouched.
+    assert client.get("/api/runs/example-detected").status_code == 404
+    assert client.post("/api/runs/example-missed/draft", json={"confirm": True}, headers=J).status_code in (400, 404)
+    assert all(row["last_run"] is None for row in client.get("/api/ledger").json()["techniques"])
