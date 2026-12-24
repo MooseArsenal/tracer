@@ -244,6 +244,53 @@
     no_log: 'Its log is missing or unreadable here', skipped: 'Not about these logs'
   };
 
+  function copyButton(text) {
+    var button = el('button', { type: 'button', class: 'btn sm', text: 'Copy' });
+    button.addEventListener('click', function () {
+      var done = function (label) { button.textContent = label; setTimeout(function () { button.textContent = 'Copy'; }, 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Select and copy'); });
+      } else { done('Select and copy'); }
+    });
+    return button;
+  }
+
+  // What to change so a run with no logs gets some. Tracer shows the
+  // commands; running them is left to the person reading.
+  function gapSteps(next) {
+    var box = el('div', { class: 'stack' });
+    if (!next) {
+      box.appendChild(el('p', { class: 'muted', text: 'There is nothing to write a rule from yet. Turn on one of the logs above, then run the test again.' }));
+      return box;
+    }
+    box.appendChild(el('p', { text: next.summary }));
+    if (next.findings.length) {
+      var found = el('ul', { class: 'gap-found small muted' });
+      next.findings.forEach(function (finding) { found.appendChild(el('li', { text: finding.text })); });
+      box.appendChild(found);
+    }
+    if (next.steps.length) {
+      var list = el('ol', { class: 'gap-steps' });
+      next.steps.forEach(function (step) {
+        var item = el('li', {}, [
+          el('div', { class: 'name', text: step.title }),
+          el('div', { class: 'small', text: step.detail })
+        ]);
+        if (step.commands.length) {
+          item.appendChild(el('div', { class: 'small muted', text: step.needs_admin ? 'Run in an administrator terminal:' : 'Run:' }));
+          step.commands.forEach(function (command) {
+            item.appendChild(el('div', { class: 'cmd' }, [el('code', { text: command }), copyButton(command)]));
+          });
+        }
+        item.appendChild(el('div', { class: 'small muted', text: 'Gets you: ' + step['for'].join(', ') }));
+        list.appendChild(item);
+      });
+      box.appendChild(list);
+      box.appendChild(el('p', { class: 'small muted', text: 'Tracer does not run these for you. After making a change, run the test again.' }));
+    }
+    return box;
+  }
+
   function renderRun(run, target) {
     clear(target);
     var kind = run.verdict === 'detected' ? 'ok' : (run.verdict === 'missed' ? 'error' : 'warn');
@@ -305,7 +352,7 @@
     if (run.verdict === 'missed') panel.appendChild(draftArea(run));
     if (run.verdict === 'blind') {
       panel.appendChild(el('h3', { text: 'Close the gap' }));
-      panel.appendChild(el('p', { class: 'muted', text: 'There is nothing to write a rule from yet. Turn on one of the logs above, then run the test again.' }));
+      panel.appendChild(gapSteps(run.next_steps));
     }
     target.appendChild(panel);
   }

@@ -155,7 +155,10 @@ expect **No logs** for tests that do not go through PowerShell until you:
   creation events*;
 - install Sysmon for process, file and registry events.
 
-Tracer tells you which of these applies, per log, on every run.
+Tracer tells you which of these applies, per log, on every run. When a run comes
+back **No logs**, it also lists the changes that would fix it, cheapest first,
+with the exact `auditpol`, `reg` or Sysmon command to copy. Tracer shows those
+commands and never runs them.
 
 ## Using Atomic Red Team
 
